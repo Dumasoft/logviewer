@@ -4,39 +4,41 @@
     const COLORS = {CRITICAL: 'red', ERROR: 'brown', WARNING: 'yellow', DEBUG: 'blue', INFO: 'green'}
     const UNITS = ['B', 'KB', 'MB', 'GB']
 
-    const viewer = document.querySelector('.django__log__viewer')
+    const viewer = document.querySelector('.logviewer')
     if (!viewer) return
 
     const url = viewer.dataset.url
     const page_length = parseInt(viewer.dataset.pageLength, 10) || 100
 
-    const body = document.getElementById('body-logs')
-    const paginator = document.getElementById('navigation-paginator')
-    const loading = document.getElementById('area-loading')
-    const files = document.getElementById('log-files-list')
-    const levels = document.getElementById('filters_log')
-    const search = document.getElementById('search-logs')
-    const buttons = document.getElementById('download-buttons')
-    const single_file = document.getElementById('single-file')
-    const reload_file = document.getElementById('reload-file')
-    const delete_form = document.getElementById('delete-file')
-
-    const file_marker = dot()
-    const level_marker = levels.querySelector('i')
+    const $ = (id) => document.getElementById(`logviewer-${id}`)
+    const search = $('search')
+    const actions = $('actions')
+    const download = $('download')
+    const delete_form = $('delete')
+    const files = $('files')
+    const file_label = $('file')
+    const file_list = $('file-list')
+    const levels = $('levels')
+    const clear = $('clear')
+    const notice = $('notice')
+    const message = $('message')
+    const loading = $('loading')
+    const table = $('table')
+    const body = $('body')
+    const pagination = $('pagination')
+    const total = $('total')
 
     const state = {file: '', logs: [], level: '', search: ''}
-
-    function dot() {
-        const i = document.createElement('i')
-        i.className = 'fad fa-dot-circle'
-        return i
-    }
 
     function element(tag, text, attributes) {
         const node = document.createElement(tag)
         node.textContent = text
         Object.assign(node, attributes)
         return node
+    }
+
+    function icon(name) {
+        return element('i', '', {className: `fa-sharp fa-solid ${name}`})
     }
 
     function file_size(bytes) {
@@ -55,39 +57,67 @@
         })
     }
 
+    // Un aviso (card--no-results) en lugar de la tabla
+    function notify(text) {
+        message.textContent = text
+        notice.hidden = false
+        table.hidden = true
+        pagination.hidden = true
+        total.textContent = ''
+    }
+
     function load_files() {
         get_json('json/')
             .then((data) => {
-                files.replaceChildren(...data.log_files.map(({name_file, size, modified}) => {
-                    const link = element('a', name_file, {href: '#'})
-                    link.dataset.fileName = name_file
-                    if (name_file === state.file) link.append(' ', file_marker)
+                if (!data.log_files.length) {
+                    file_list.replaceChildren(element('span', 'No hay logs', {className: 'filter--option'}))
+                    return
+                }
 
+                file_list.replaceChildren(...data.log_files.map(({name_file, size, modified}) => {
                     const date = new Date(modified * 1000).toLocaleString('es-ES', {dateStyle: 'short', timeStyle: 'short'})
-                    const li = document.createElement('li')
-                    li.append(link, element('small', `${file_size(size)} · ${date}`))
-                    return li
+                    const option = element('a', name_file, {href: '#', className: 'filter--option'})
+                    option.dataset.fileName = name_file
+                    option.classList.toggle('filter--selected', name_file === state.file)
+                    option.append(element('small', `${file_size(size)} · ${date}`))
+                    return option
                 }))
             })
-            .catch((error) => show_error('No se ha podido cargar la lista de logs', error))
+            .catch((error) => {
+                console.error(error)
+                notify('No se ha podido cargar la lista de logs.')
+            })
     }
 
     function select_file(name) {
         const file = encodeURIComponent(name)
         state.file = name
-        loading.replaceChildren(element('div', '', {className: 'loading'}))
+        file_label.replaceChildren('Log: ', element('b', name))
+        files.classList.add('filter--active')
+        files.open = false
+        file_list.querySelectorAll('[data-file-name]').forEach((option) => {
+            option.classList.toggle('filter--selected', option.dataset.fileName === name)
+        })
+        notice.hidden = true
+        loading.hidden = false
 
         get_json(`json/${file}`)
             .then((data) => {
                 state.logs = data.logs
-                show(1)
                 levels.hidden = false
-                buttons.hidden = false
-                single_file.href = `${url}download/single-file/${file}`
+                actions.hidden = false
+                search.disabled = false
+                download.href = `${url}download/single-file/${file}`
                 delete_form.action = `${url}delete/${file}`
+                show(1)
             })
-            .catch((error) => show_error(`No se ha podido cargar ${name}`, error))
-            .finally(() => loading.replaceChildren())
+            .catch((error) => {
+                console.error(error)
+                notify(`No se ha podido cargar ${name}.`)
+            })
+            .finally(() => {
+                loading.hidden = true
+            })
     }
 
     function reload() {
@@ -101,89 +131,98 @@
             : state.logs
         const logs = state.level ? searched.filter((log) => log.level === state.level) : searched
 
-        show_counts(searched)
+        levels.querySelectorAll('[data-count]').forEach((count) => {
+            const level = count.dataset.count
+            count.textContent = level ? searched.filter((log) => log.level === level).length : searched.length
+        })
+        clear.hidden = !state.search && !state.level
 
-        const total_pages = Math.max(1, Math.ceil(logs.length / page_length))
+        if (!logs.length) {
+            notify(state.logs.length ? 'No hay entradas que coincidan con los filtros.' : 'Este log está vacío.')
+            return
+        }
+
+        const total_pages = Math.ceil(logs.length / page_length)
         page = Math.min(Math.max(page, 1), total_pages)
         const offset = (page - 1) * page_length
 
-        body.replaceChildren(...logs.slice(offset, offset + page_length).map((log, index) => {
+        body.replaceChildren(...logs.slice(offset, offset + page_length).map((log) => {
             const tr = document.createElement('tr')
-            const td_level = document.createElement('td')
-            td_level.append(element('span', log.level, {className: `label label--${COLORS[log.level]}`}))
-            tr.append(element('th', offset + index + 1), td_level, element('td', log.date), message_cell(log.message))
+            const level = document.createElement('td')
+            level.append(element('span', log.level, {className: `label label--${COLORS[log.level]}`}))
+            tr.append(level, element('td', log.date, {className: 'logviewer__date'}), message_cell(log.message))
             return tr
         }))
 
-        show_paginator(page, total_pages, logs.length)
+        notice.hidden = true
+        table.hidden = false
+        show_pagination(page, total_pages)
+        total.textContent = `${logs.length} ${logs.length === 1 ? 'entrada' : 'entradas'}`
     }
 
-    function show_counts(logs) {
-        levels.querySelectorAll('[data-count]').forEach((count) => {
-            const level = count.dataset.count
-            count.textContent = level ? logs.filter((log) => log.level === level).length : logs.length
-        })
-    }
-
-    // Los mensajes de varias líneas (trazas de error) se pliegan y se ve solo la primera.
-    function message_cell(message) {
-        const td = document.createElement('td')
-        const [first, ...rest] = message.split('\n')
+    // Los mensajes de varias líneas (trazas de error) se pliegan y se ve solo la primera
+    function message_cell(text) {
+        const td = element('td', '', {className: 'logviewer__message'})
+        const [first, ...rest] = text.split('\n')
 
         if (!rest.length) {
-            td.textContent = message
+            td.textContent = text
             return td
         }
 
         const details = document.createElement('details')
-        details.append(element('summary', first), rest.join('\n'))
+        details.append(element('summary', first), element('div', rest.join('\n'), {className: 'logviewer__trace'}))
         td.append(details)
         return td
     }
 
-    function show_paginator(page, total_pages, total) {
-        if (!total) {
-            paginator.textContent = 'Sin resultados'
-            return
+    // Como admin/pagination.html de BookRiders: flechas a los extremos y dos páginas a cada lado de la actual
+    function show_pagination(page, total_pages) {
+        pagination.hidden = total_pages < 2
+        if (pagination.hidden) return
+
+        const link = (number, content, title) => {
+            const a = element('a', '', {href: '#', title: title || ''})
+            a.dataset.page = number
+            a.append(content)
+            return a
         }
 
         const nodes = []
-        for (let number = 1; number <= total_pages; number++) {
-            if (number === 1 || number === total_pages || Math.abs(number - page) <= 2) {
-                if (number === page) {
-                    nodes.push(element('span', number, {className: 'this-page'}))
-                } else {
-                    const link = element('a', number, {href: '#'})
-                    link.dataset.page = number
-                    nodes.push(link)
-                }
-            } else if (nodes[nodes.length - 1] !== '…') {
-                nodes.push('…')
-            }
+        if (page > 1) {
+            nodes.push(link(1, icon('fa-chevrons-left'), 'Primera página'))
+            nodes.push(link(page - 1, icon('fa-chevron-left'), 'Página anterior'))
         }
-        nodes.push(` ${total} logs`)
-        paginator.replaceChildren(...nodes.flatMap((node) => [node, ' ']))
+        for (let number = Math.max(1, page - 2); number <= Math.min(total_pages, page + 2); number++) {
+            nodes.push(number === page
+                ? element('span', number, {className: 'actived', ariaCurrent: 'page'})
+                : link(number, String(number)))
+        }
+        if (page < total_pages) {
+            nodes.push(link(page + 1, icon('fa-chevron-right'), 'Página siguiente'))
+            nodes.push(link(total_pages, icon('fa-chevrons-right'), 'Última página'))
+        }
+        pagination.replaceChildren(...nodes)
     }
 
-    function show_error(message, error) {
-        console.error(message, error)
-        body.replaceChildren()
-        paginator.textContent = message
+    function select_level(level) {
+        state.level = level
+        levels.querySelectorAll('[data-level]').forEach((button) => {
+            button.setAttribute('aria-pressed', button.dataset.level === level)
+        })
     }
 
-    files.addEventListener('click', (event) => {
-        const link = event.target.closest('a[data-file-name]')
-        if (!link) return
+    file_list.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-file-name]')
+        if (!option) return
         event.preventDefault()
-        link.append(' ', file_marker)
-        select_file(link.dataset.fileName)
+        select_file(option.dataset.fileName)
     })
 
     levels.addEventListener('click', (event) => {
-        const level = event.target.closest('[data-level]')
-        if (!level) return
-        level.parentNode.append(level_marker)
-        state.level = level.dataset.level
+        const button = event.target.closest('[data-level]')
+        if (!button) return
+        select_level(button.dataset.level)
         show(1)
     })
 
@@ -192,14 +231,22 @@
         show(1)
     })
 
-    paginator.addEventListener('click', (event) => {
+    clear.addEventListener('click', () => {
+        search.value = ''
+        state.search = ''
+        select_level('')
+        show(1)
+    })
+
+    pagination.addEventListener('click', (event) => {
         const link = event.target.closest('a[data-page]')
         if (!link) return
         event.preventDefault()
         show(parseInt(link.dataset.page, 10))
+        viewer.scrollIntoView({behavior: 'smooth'})
     })
 
-    reload_file.addEventListener('click', reload)
+    $('reload').addEventListener('click', reload)
 
     delete_form.addEventListener('submit', (event) => {
         event.preventDefault()
@@ -210,7 +257,10 @@
                 if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
                 reload()
             })
-            .catch((error) => show_error(`No se ha podido vaciar ${state.file}`, error))
+            .catch((error) => {
+                console.error(error)
+                notify(`No se ha podido vaciar ${state.file}.`)
+            })
     })
 
     load_files()

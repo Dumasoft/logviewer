@@ -1,6 +1,7 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static %}
-{% block title %}{{ custom_file_list_title }}{% endblock %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
 
 {% block extrastyle %}
 	{{ block.super }}
@@ -12,110 +13,104 @@
 	<script defer src="{% static 'logviewer/js/logviewer.js' %}?v={{ version }}"></script>
 {% endblock %}
 
-{% block breadcrumbs %}
-	<div class="breadcrumbs">
-		<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
-		&rsaquo;
-		<a href="{% url 'log_file_view' %}">{{ custom_file_list_title }}</a>
-	</div>
-{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content_title %}{% endblock %}
 
 {% block content %}
-	<div class="django__log__viewer" data-url="{% url 'log_file_view' %}" data-page-length="{{ page_length }}">
-		<div id="content-main">
-			<div class="module filtered log--viewer" id="changelist">
-				<div id="changelist-form" class="changelist-form-container">
-					<div class="results">
-						<div class="headers">
-							<h1 class="pull-left">{{ custom_file_list_title }}</h1>
-							<div id="download-buttons" class="download-buttons" hidden>
-								<a href="{% url 'log_download_zip_view' %}" class="btn btn--primary"
-								   title="Descargar todos los logs (zip)">
-									<i class="fas fa-file-archive"></i>
-								</a>
-								<a href="" id="single-file" class="btn btn--primary" title="Descargar este log">
-									<i class="fas fa-save"></i>
-								</a>
-								<button type="button" id="reload-file" class="btn btn--primary" title="Recargar este log">
-									<i class="fas fa-sync-alt"></i>
-								</button>
-								<button type="submit" form="delete-file" class="btn btn--primary" title="Vaciar este log">
-									<i class="fas fa-trash-alt"></i>
-								</button>
-							</div>
-							<form id="delete-file" method="post" hidden>{% csrf_token %}</form>
-						</div>
+	<div class="logviewer" data-url="{% url 'log_file_view' %}" data-page-length="{{ page_length }}">
+		<nav class="book--breadcrumb">
+			<a href="{% url 'admin:index' %}">Inicio</a>
+			<i class="fa-solid fa-chevron-right"></i>
+			<span>{{ title }}</span>
+		</nav>
 
-						<table id="result_list">
-							<thead>
-							<tr>
-								<th scope="col" class="column-number">
-									<div class="text">No.</div>
-									<div class="clear"></div>
-								</th>
-								<th scope="col" class="column-level">
-									<div class="text">Nivel</div>
-									<div class="clear"></div>
-								</th>
-								<th scope="col" class="column-date">
-									<div class="text">Fecha</div>
-									<div class="clear"></div>
-								</th>
-								<th scope="col" class="column-message">
-									<div class="text">Mensajes</div>
-									<div class="clear"></div>
-								</th>
-							</tr>
-							</thead>
-							<tbody id="body-logs">
-							</tbody>
-						</table>
-					</div>
+		<div class="logviewer__header">
+			<input type="search" id="logviewer-search" class="filter--input" placeholder="Buscar…"
+				   aria-label="Buscar en el log" disabled>
 
-					<p id="navigation-paginator" class="paginator"></p>
-					<div id="area-loading" class="area-loading"></div>
+			<div id="logviewer-actions" class="logviewer__actions" hidden>
+				<button type="button" id="logviewer-reload" class="btn btn--secondary btn--book" title="Recargar este log">
+					<i class="fa-solid fa-rotate"></i>
+				</button>
+				<a href="" id="logviewer-download" class="btn btn--secondary btn--book" title="Descargar este log">
+					<i class="fa-solid fa-download"></i>
+				</a>
+				<a href="{% url 'log_download_zip_view' %}" class="btn btn--secondary btn--book"
+				   title="Descargar todos los logs (zip)">
+					<i class="fa-solid fa-file-zipper"></i>
+				</a>
+				<button type="submit" form="logviewer-delete" class="btn btn--danger btn--book" title="Vaciar este log">
+					<i class="fa-solid fa-trash"></i>
+				</button>
+			</div>
+			<form id="logviewer-delete" method="post" hidden>{% csrf_token %}</form>
+		</div>
+
+		<div class="filter--bar">
+			<details id="logviewer-files" class="filter--dropdown">
+				<summary class="filter--button">
+					<span id="logviewer-file">Elige un log</span>
+					<i class="fa-solid fa-chevron-down"></i>
+				</summary>
+				<div id="logviewer-file-list" class="filter--menu"></div>
+			</details>
+
+			<div id="logviewer-levels" class="logviewer__levels" hidden>
+				<button type="button" class="filter--button logviewer__level" data-level="" aria-pressed="true">
+					Todos <span data-count=""></span>
+				</button>
+				<button type="button" class="filter--button logviewer__level" data-level="CRITICAL" aria-pressed="false">
+					Critical <span data-count="CRITICAL"></span>
+				</button>
+				<button type="button" class="filter--button logviewer__level" data-level="ERROR" aria-pressed="false">
+					Error <span data-count="ERROR"></span>
+				</button>
+				<button type="button" class="filter--button logviewer__level" data-level="WARNING" aria-pressed="false">
+					Warning <span data-count="WARNING"></span>
+				</button>
+				<button type="button" class="filter--button logviewer__level" data-level="DEBUG" aria-pressed="false">
+					Debug <span data-count="DEBUG"></span>
+				</button>
+				<button type="button" class="filter--button logviewer__level" data-level="INFO" aria-pressed="false">
+					Info <span data-count="INFO"></span>
+				</button>
+			</div>
+
+			<button type="button" id="logviewer-clear" class="filter--clear logviewer__clear" hidden>
+				<i class="fa-solid fa-xmark"></i> Quitar filtros
+			</button>
+		</div>
+
+		<div class="list_content">
+			<div id="logviewer-notice" class="card--no-results">
+				<div class="card--icon">
+					<i class="fa-regular fa-circle-info"></i>
 				</div>
-				<div id="changelist-filter">
-					<h2>Filtro archivos logs</h2>
-					<div>
-						<ul id="log-files-list" class="log_file_list"></ul>
-					</div>
-					<div id="filters_log" class="filters-log" hidden>
-						<h2>Filtros</h2>
-						<div>
-							<p>
-								<input type="search" id="search-logs" class="search-logs" placeholder="Buscar en los logs"
-									   aria-label="Buscar en los logs">
-							</p>
-							<p>
-								<span class="label label--red" data-level="">TODOS</span>
-								<span class="count" data-count=""></span>
-								<i class="fad fa-dot-circle"></i>
-							</p>
-							<p>
-								<span class="label label--red" data-level="CRITICAL">CRITICAL</span>
-								<span class="count" data-count="CRITICAL"></span>
-							</p>
-							<p>
-								<span class="label label--brown" data-level="ERROR">ERROR</span>
-								<span class="count" data-count="ERROR"></span>
-							</p>
-							<p>
-								<span class="label label--yellow" data-level="WARNING">WARNING</span>
-								<span class="count" data-count="WARNING"></span>
-							</p>
-							<p>
-								<span class="label label--blue" data-level="DEBUG">DEBUG</span>
-								<span class="count" data-count="DEBUG"></span>
-							</p>
-							<p>
-								<span class="label label--green" data-level="INFO">INFO</span>
-								<span class="count" data-count="INFO"></span>
-							</p>
-						</div>
-					</div>
+				<div class="card--text">
+					<p id="logviewer-message">Elige un log para ver sus entradas.</p>
 				</div>
 			</div>
+
+			<div id="logviewer-loading" class="logviewer__loading" hidden>
+				<div class="loading"></div>
+			</div>
+
+			<div id="logviewer-table" class="logviewer__table" hidden>
+				<table class="logviewer__entries">
+					<thead>
+					<tr>
+						<th scope="col">Nivel</th>
+						<th scope="col">Fecha</th>
+						<th scope="col">Mensaje</th>
+					</tr>
+					</thead>
+					<tbody id="logviewer-body"></tbody>
+				</table>
+			</div>
+
+			<nav id="logviewer-pagination" class="pagination--bookriders" aria-label="Paginación" hidden></nav>
+			<p id="logviewer-total" class="text-right"></p>
 		</div>
 	</div>
 {% endblock %}
