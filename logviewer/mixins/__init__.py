@@ -1,5 +1,5 @@
-from .JsonResponseMixin import JsonResponseMixin
+from .SuperuserRequiredMixin import SuperuserRequiredMixin
 
 __all__ = [
-	'JsonResponseMixin',
+	'SuperuserRequiredMixin',
 ]

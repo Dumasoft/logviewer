@@ -1,13 +1,14 @@
 import os
+import re
 import sys
 
 from setuptools import find_packages, setup
 
-__version__ = '0.1.5'
+with open("logviewer/__init__.py", encoding="utf-8") as f:
+    __version__ = re.search(r"__version__ = '(.+)'", f.read()).group(1)
 
-f = open("README.md")
-readme = f.read()
-f.close()
+with open("README.md", encoding="utf-8") as f:
+    readme = f.read()
 
 if sys.argv[-1] == "publish":
     if os.system("pip freeze | grep wheel"):
