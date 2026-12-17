@@ -5,3 +5,4 @@ global-exclude *.pyc
 global-exclude *.pyo
 
 recursive-include logviewer/templates *
+recursive-include logviewer/static *

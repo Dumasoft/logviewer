@@ -1,6 +1,11 @@
 {% extends "admin/base_site.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ custom_file_list_title }}{% endblock %}
+
+{% block extrahead %}
+	{{ block.super }}
+	<script defer src="{% static 'logviewer/js/logviewer.js' %}?v={{ version }}"></script>
+{% endblock %}
 
 {% block breadcrumbs %}
 	<div class="breadcrumbs">
@@ -11,7 +16,7 @@
 {% endblock %}
 
 {% block content %}
-	<div class="django__log__viewer ">
+	<div class="django__log__viewer" data-url="{% url 'log_file_view' %}" data-page-length="{{ page_length }}">
 		<div id="content-main">
 			<div class="module filtered log--viewer" id="changelist">
 				<div id="changelist-form" class="changelist-form-container">
@@ -19,35 +24,23 @@
 						<div class="headers">
 							<h1 class="pull-left">{{ custom_file_list_title }}</h1>
 							<div id="download-buttons" class="download-buttons" hidden>
-								<a href=""
-								   target="_blank"
-								   id="multiple-files"
-								   class="btn btn--primary">
+								<a href="{% url 'log_download_zip_view' %}" class="btn btn--primary"
+								   title="Descargar todos los logs (zip)">
 									<i class="fas fa-file-archive"></i>
 								</a>
-								<a href=""
-								   target="_blank"
-								   id="single-file"
-								   class="btn btn--primary">
+								<a href="" id="single-file" class="btn btn--primary" title="Descargar este log">
 									<i class="fas fa-save"></i>
 								</a>
-								<button id="delete-file" class="btn btn--primary">
+								<button type="submit" form="delete-file" class="btn btn--primary" title="Vaciar este log">
 									<i class="fas fa-trash-alt"></i>
 								</button>
 							</div>
+							<form id="delete-file" method="post" hidden>{% csrf_token %}</form>
 						</div>
 
 						<table id="result_list">
 							<thead>
 							<tr>
-								<th scope="col" class="action-checkbox-column">
-									<div class="text">
-                                        <span>
-                                            <input type="checkbox" id="action-toggle">
-                                        </span>
-									</div>
-									<div class="clear"></div>
-								</th>
 								<th scope="col" class="column-number">
 									<div class="text">No.</div>
 									<div class="clear"></div>
@@ -74,7 +67,7 @@
 					<p id="navigation-paginator" class="paginator"></p>
 					<div id="area-loading" class="area-loading"></div>
 				</div>
-				<div id="changelist-filter" data-items-per-page="{{ page_length }}">
+				<div id="changelist-filter">
 					<h2>Filtro archivos logs</h2>
 					<div>
 						<ul id="log-files-list" class="log_file_list"></ul>
@@ -86,11 +79,11 @@
 								<span class="label label--red" data-level="">TODOS</span>
 								<i class="fad fa-dot-circle"></i>
 							</p>
-							<p><span class="label label--red" data-level="critical">CRITICAL</span></p>
-							<p><span class="label label--brown" data-level="error">ERROR</span></p>
-							<p><span class="label label--yellow" data-level="warning">WARNING</span></p>
-							<p><span class="label label--blue" data-level="debug">DEBUG</span></p>
-							<p><span class="label label--green" data-level="info">INFO</span></p>
+							<p><span class="label label--red" data-level="CRITICAL">CRITICAL</span></p>
+							<p><span class="label label--brown" data-level="ERROR">ERROR</span></p>
+							<p><span class="label label--yellow" data-level="WARNING">WARNING</span></p>
+							<p><span class="label label--blue" data-level="DEBUG">DEBUG</span></p>
+							<p><span class="label label--green" data-level="INFO">INFO</span></p>
 						</div>
 					</div>
 				</div>
