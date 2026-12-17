@@ -1,0 +1,80 @@
+.django__log__viewer .log--viewer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 10px;
+}
+
+.django__log__viewer .headers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+}
+
+.django__log__viewer .download-buttons:not([hidden]) {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.django__log__viewer .results {
+    overflow-x: auto;
+}
+
+.django__log__viewer #result_list {
+    width: 100%;
+}
+
+.django__log__viewer #result_list td:nth-child(3) {
+    white-space: nowrap;
+}
+
+/* Las trazas de error llegan en varias líneas. */
+.django__log__viewer #result_list td:last-child {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 16rem;
+}
+
+.django__log__viewer .log_file_list {
+    padding: 0;
+}
+
+.django__log__viewer .log_file_list li {
+    list-style: none;
+}
+
+.django__log__viewer #changelist-filter .log_file_list a {
+    color: var(--link-normal);
+    text-decoration: none;
+}
+
+.django__log__viewer #changelist-filter .log_file_list a:hover,
+.django__log__viewer #changelist-filter .log_file_list a:focus {
+    color: var(--link-normal-hover);
+}
+
+.django__log__viewer .log_file_list i,
+.django__log__viewer .filters-log i {
+    color: var(--principal-color);
+    margin-left: .8rem;
+}
+
+.django__log__viewer .filters-log [data-level] {
+    cursor: pointer;
+}
+
+.django__log__viewer .area-loading {
+    display: grid;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    padding: 5px;
+}
+
+@media screen and (max-width: 47.5rem) {
+    .django__log__viewer .log--viewer {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

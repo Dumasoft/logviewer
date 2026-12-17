@@ -2,6 +2,11 @@
 {% load i18n static %}
 {% block title %}{{ custom_file_list_title }}{% endblock %}
 
+{% block extrastyle %}
+	{{ block.super }}
+	<link rel="stylesheet" href="{% static 'logviewer/css/logviewer.css' %}?v={{ version }}">
+{% endblock %}
+
 {% block extrahead %}
 	{{ block.super }}
 	<script defer src="{% static 'logviewer/js/logviewer.js' %}?v={{ version }}"></script>
