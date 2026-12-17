@@ -1,29 +1,13 @@
 {% extends "admin/base_site.html" %}
-{% load static i18n %}
-{% block title %}Logs DumaSoft{% endblock %}
-{% load MenuTag %}
-
-{% block extrahead %}
-	<script src="{% static 'log_viewer/js/jquery.min.js' %}"></script>
-	<script src="{% static 'log_viewer/js/jquery.dataTables.min.js' %}"></script>
-{% endblock %}
+{% load i18n %}
+{% block title %}{{ custom_file_list_title }}{% endblock %}
 
 {% block breadcrumbs %}
 	<div class="breadcrumbs">
 		<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
 		&rsaquo;
-		<a href="{% url 'log_file_view' %}">
-			{% if custom_file_list_title %}
-				{{ custom_file_list_title }}
-			{% else %}
-				{% trans "Django Log Viewer" %}
-			{% endif %}
-		</a>
+		<a href="{% url 'log_file_view' %}">{{ custom_file_list_title }}</a>
 	</div>
-{% endblock %}
-
-{% block header %}
-	{% general_menu %}
 {% endblock %}
 
 {% block content %}
@@ -33,13 +17,7 @@
 				<div id="changelist-form" class="changelist-form-container">
 					<div class="results">
 						<div class="headers">
-							<h1 class="pull-left">
-								{% if custom_file_list_title %}
-									{{ custom_file_list_title }}
-								{% else %}
-									{% trans "Django Log Viewer" %}
-								{% endif %}
-							</h1>
+							<h1 class="pull-left">{{ custom_file_list_title }}</h1>
 							<div id="download-buttons" class="download-buttons" hidden>
 								<a href=""
 								   target="_blank"

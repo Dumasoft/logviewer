@@ -1,8 +1,9 @@
-from .get_log_files import get_log_files
-from .readlines_reverse import readlines_reverse
+from .get_log_files import get_log_files, get_log_path
+from .read_log import read_log
 
 
 __all__ = [
-    'get_log_files',
-    'readlines_reverse',
+	'get_log_files',
+	'get_log_path',
+	'read_log',
 ]
