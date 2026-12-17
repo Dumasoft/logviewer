@@ -1,21 +1,25 @@
 import os
 from fnmatch import fnmatch
 
-from ..settings import LOG_VIEWER_FILES, LOG_VIEWER_FILES_PATTERN
+from django.http import Http404
+
+from ..settings import LOG_VIEWER_FILES_DIR, LOG_VIEWER_FILES_PATTERN
 
 
-def get_log_files(directory):
-    result = {}
+def get_log_files():
+	"""Nombres de los ficheros de log de la carpeta, ordenados."""
+	if not os.path.isdir(LOG_VIEWER_FILES_DIR):
+		return []
 
-    for root, _, files in os.walk(directory):
-        all_files = list(filter(lambda file: file.find('~') == -1, files))
+	return sorted(
+		name for name in os.listdir(LOG_VIEWER_FILES_DIR)
+		if fnmatch(name, LOG_VIEWER_FILES_PATTERN) and os.path.isfile(os.path.join(LOG_VIEWER_FILES_DIR, name))
+	)
 
-        log_files = []
-        log_files.extend(list(filter(lambda file: file in LOG_VIEWER_FILES, all_files)))
-        log_files.extend([file for file in all_files if fnmatch(file, LOG_VIEWER_FILES_PATTERN)])
 
-        log_dir = '' if os.path.relpath(root, directory) else os.path.relpath(root, directory)
+def get_log_path(file_name):
+	"""Ruta de un fichero de log; solo se aceptan los que lista get_log_files."""
+	if file_name not in get_log_files():
+		raise Http404
 
-        result[log_dir] = list(set(log_files))
-
-    return result
+	return os.path.join(LOG_VIEWER_FILES_DIR, file_name)
