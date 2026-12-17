@@ -36,6 +36,9 @@
 								<a href="" id="single-file" class="btn btn--primary" title="Descargar este log">
 									<i class="fas fa-save"></i>
 								</a>
+								<button type="button" id="reload-file" class="btn btn--primary" title="Recargar este log">
+									<i class="fas fa-sync-alt"></i>
+								</button>
 								<button type="submit" form="delete-file" class="btn btn--primary" title="Vaciar este log">
 									<i class="fas fa-trash-alt"></i>
 								</button>
@@ -81,14 +84,34 @@
 						<h2>Filtros</h2>
 						<div>
 							<p>
+								<input type="search" id="search-logs" class="search-logs" placeholder="Buscar en los logs"
+									   aria-label="Buscar en los logs">
+							</p>
+							<p>
 								<span class="label label--red" data-level="">TODOS</span>
+								<span class="count" data-count=""></span>
 								<i class="fad fa-dot-circle"></i>
 							</p>
-							<p><span class="label label--red" data-level="CRITICAL">CRITICAL</span></p>
-							<p><span class="label label--brown" data-level="ERROR">ERROR</span></p>
-							<p><span class="label label--yellow" data-level="WARNING">WARNING</span></p>
-							<p><span class="label label--blue" data-level="DEBUG">DEBUG</span></p>
-							<p><span class="label label--green" data-level="INFO">INFO</span></p>
+							<p>
+								<span class="label label--red" data-level="CRITICAL">CRITICAL</span>
+								<span class="count" data-count="CRITICAL"></span>
+							</p>
+							<p>
+								<span class="label label--brown" data-level="ERROR">ERROR</span>
+								<span class="count" data-count="ERROR"></span>
+							</p>
+							<p>
+								<span class="label label--yellow" data-level="WARNING">WARNING</span>
+								<span class="count" data-count="WARNING"></span>
+							</p>
+							<p>
+								<span class="label label--blue" data-level="DEBUG">DEBUG</span>
+								<span class="count" data-count="DEBUG"></span>
+							</p>
+							<p>
+								<span class="label label--green" data-level="INFO">INFO</span>
+								<span class="count" data-count="INFO"></span>
+							</p>
 						</div>
 					</div>
 				</div>

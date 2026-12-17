@@ -55,6 +55,13 @@
     color: var(--link-normal-hover);
 }
 
+.django__log__viewer .log_file_list small {
+    display: block;
+    color: var(--link-normal);
+    opacity: .8;
+    margin-bottom: .4rem;
+}
+
 .django__log__viewer .log_file_list i,
 .django__log__viewer .filters-log i {
     color: var(--principal-color);
@@ -62,6 +69,20 @@
 }
 
 .django__log__viewer .filters-log [data-level] {
+    cursor: pointer;
+}
+
+.django__log__viewer .filters-log .count {
+    color: var(--link-normal);
+    opacity: .8;
+}
+
+.django__log__viewer .search-logs {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.django__log__viewer #result_list summary {
     cursor: pointer;
 }
 
