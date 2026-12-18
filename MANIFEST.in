@@ -4,5 +4,6 @@ global-exclude __pycache__
 global-exclude *.pyc
 global-exclude *.pyo
 
-recursive-include logviewer/templates *
-recursive-include logviewer/static *
+recursive-include logvisor/templates *
+recursive-include logvisor/static *
+recursive-include logvisor/locale *

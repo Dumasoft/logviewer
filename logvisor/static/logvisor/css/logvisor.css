@@ -1,0 +1,532 @@
+.logvisor {
+    --logvisor-critical: #b0246e;
+    --logvisor-error: #d33a2c;
+    --logvisor-warning: #c98500;
+    --logvisor-info: #23905a;
+    --logvisor-debug: #5a7896;
+    --logvisor-all: var(--secondary, #417690);
+    --logvisor-radius: 6px;
+    --logvisor-bg: var(--body-bg, #fff);
+    --logvisor-fg: var(--body-fg, #333);
+    --logvisor-quiet: var(--body-quiet-color, #666);
+    --logvisor-hairline: var(--hairline-color, #e8e8e8);
+    --logvisor-border: var(--border-color, #ccc);
+    --logvisor-surface: var(--darkened-bg, #f8f8f8);
+    --logvisor-mono: var(--font-family-monospace, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    container-type: inline-size;
+    color: var(--logvisor-fg);
+}
+
+.logvisor .logvisor__button,
+.logvisor .logvisor__file,
+.logvisor .logvisor__pagination a {
+    text-decoration: none !important;
+}
+
+.logvisor [hidden],
+.logvisor__sprite {
+    display: none !important;
+}
+
+.logvisor__icon {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.logvisor__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.logvisor__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem .625rem;
+    border-top: 1px solid var(--logvisor-hairline);
+    border-bottom: 1px solid var(--logvisor-hairline);
+    background: var(--logvisor-surface);
+}
+
+.logvisor__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 16rem;
+    max-width: 28rem;
+    color: var(--logvisor-quiet);
+}
+
+.logvisor__search .logvisor__icon {
+    position: absolute;
+    left: .625rem;
+    pointer-events: none;
+}
+
+.logvisor .logvisor__search input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0 .75rem 0 2.125rem;
+    border: 1px solid var(--logvisor-border);
+    border-radius: var(--logvisor-radius);
+    background: var(--logvisor-bg);
+    color: var(--logvisor-fg);
+    font-size: .875rem;
+}
+
+.logvisor .logvisor__search input:disabled {
+    opacity: .6;
+}
+
+.logvisor__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+}
+
+.logvisor .logvisor__button,
+.logvisor .logvisor__button:link,
+.logvisor .logvisor__button:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    height: 2.25rem;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 .75rem;
+    border: 1px solid var(--logvisor-border);
+    border-radius: var(--logvisor-radius);
+    background: var(--logvisor-bg);
+    color: var(--logvisor-fg);
+    font: inherit;
+    font-size: .8125rem;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.logvisor .logvisor__button:hover,
+.logvisor .logvisor__button:focus-visible {
+    background: var(--selected-bg, #e4e4e4);
+    color: var(--body-loud-color, #000);
+}
+
+.logvisor .logvisor__button--danger {
+    color: var(--error-fg, #ba2121);
+}
+
+.logvisor .logvisor__button--danger:hover,
+.logvisor .logvisor__button--danger:focus-visible {
+    border-color: var(--delete-button-bg, #ba2121);
+    background: var(--delete-button-bg, #ba2121);
+    color: #fff;
+}
+
+.logvisor__live {
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: var(--logvisor-quiet);
+}
+
+.logvisor .logvisor__button[aria-pressed="true"] {
+    border-color: var(--logvisor-info);
+    color: color-mix(in srgb, var(--logvisor-info) 80%, var(--logvisor-fg));
+}
+
+.logvisor__button[aria-pressed="true"] .logvisor__live {
+    background: var(--logvisor-info);
+    animation: logvisor-pulse 1.6s ease-out infinite;
+}
+
+@keyframes logvisor-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--logvisor-info) 60%, transparent); }
+    100% { box-shadow: 0 0 0 .5rem transparent; }
+}
+
+.logvisor__levels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem;
+    margin: .875rem 0;
+}
+
+.logvisor__level[data-level=""] { --logvisor-level: var(--logvisor-all); }
+.logvisor__level[data-level="CRITICAL"], .logvisor__badge--CRITICAL { --logvisor-level: var(--logvisor-critical); }
+.logvisor__level[data-level="ERROR"], .logvisor__badge--ERROR { --logvisor-level: var(--logvisor-error); }
+.logvisor__level[data-level="WARNING"], .logvisor__badge--WARNING { --logvisor-level: var(--logvisor-warning); }
+.logvisor__level[data-level="INFO"], .logvisor__badge--INFO { --logvisor-level: var(--logvisor-info); }
+.logvisor__level[data-level="DEBUG"], .logvisor__badge--DEBUG { --logvisor-level: var(--logvisor-debug); }
+
+.logvisor__level,
+.logvisor__badge {
+    border: 1px solid color-mix(in srgb, var(--logvisor-level, var(--logvisor-quiet)) 35%, var(--logvisor-bg));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--logvisor-level, var(--logvisor-quiet)) 12%, var(--logvisor-bg));
+    color: color-mix(in srgb, var(--logvisor-level, var(--logvisor-quiet)) 78%, var(--logvisor-fg));
+}
+
+.logvisor .logvisor__level {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    margin: 0;
+    padding: .3125rem .75rem;
+    font: inherit;
+    font-size: .8125rem;
+    cursor: pointer;
+}
+
+.logvisor__level span {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.logvisor .logvisor__level:hover {
+    border-color: var(--logvisor-level, var(--logvisor-quiet));
+}
+
+.logvisor .logvisor__level[aria-pressed="true"] {
+    border-color: var(--logvisor-level, var(--logvisor-quiet));
+    background: var(--logvisor-level, var(--logvisor-quiet));
+    color: #fff;
+}
+
+.logvisor .logvisor__clear {
+    margin: 0 0 0 .25rem;
+    padding: .3125rem .25rem;
+    border: 0;
+    background: none;
+    color: var(--link-fg, #417893);
+    font: inherit;
+    font-size: .8125rem;
+    cursor: pointer;
+}
+
+.logvisor .logvisor__clear:hover {
+    text-decoration: underline;
+}
+
+.logvisor__notice {
+    margin: 1rem 0;
+    padding: 2.5rem 1rem;
+    border: 1px dashed var(--logvisor-border);
+    border-radius: var(--logvisor-radius);
+    color: var(--logvisor-quiet);
+    text-align: center;
+}
+
+.logvisor__loading {
+    display: grid;
+    place-items: center;
+    padding: 3rem 0;
+}
+
+.logvisor__spinner {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px solid var(--logvisor-hairline);
+    border-top-color: var(--logvisor-all);
+    border-radius: 50%;
+    animation: logvisor-spin .8s linear infinite;
+}
+
+@keyframes logvisor-spin {
+    to { transform: rotate(360deg); }
+}
+
+.logvisor__table {
+    overflow-x: auto;
+}
+
+.logvisor__entries {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.logvisor .logvisor__entries th,
+.logvisor .logvisor__entries td {
+    padding: .5rem .625rem;
+    border: 0;
+    border-bottom: 1px solid var(--logvisor-hairline);
+    vertical-align: top;
+    text-align: left;
+    font-size: .8125rem;
+    line-height: 1.5;
+}
+
+.logvisor .logvisor__entries thead th {
+    padding: .375rem .625rem;
+    border-top: 1px solid var(--logvisor-hairline);
+    background: var(--logvisor-bg);
+    color: var(--logvisor-quiet);
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.logvisor .logvisor__entries tbody tr:hover td {
+    background: var(--logvisor-surface);
+}
+
+.logvisor .logvisor__entries tr[data-level="ERROR"] td:first-child { box-shadow: inset 3px 0 var(--logvisor-error); }
+.logvisor .logvisor__entries tr[data-level="CRITICAL"] td:first-child { box-shadow: inset 3px 0 var(--logvisor-critical); }
+
+.logvisor .logvisor__entries tr[data-level="CRITICAL"] td {
+    background: color-mix(in srgb, var(--logvisor-critical) 5%, var(--logvisor-bg));
+}
+
+.logvisor__entries td:first-child,
+.logvisor__entries .logvisor__date {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.logvisor__badge {
+    display: inline-block;
+    min-width: 4.5rem;
+    padding: .0625rem .5rem;
+    box-sizing: border-box;
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-align: center;
+}
+
+.logvisor .logvisor__date {
+    color: var(--logvisor-quiet);
+    font-family: var(--logvisor-mono);
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.logvisor .logvisor__message {
+    min-width: 16rem;
+    font-family: var(--logvisor-mono);
+    font-size: .8125rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.logvisor__message mark {
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--accent, #f5dd5d) 70%, transparent);
+    color: inherit;
+}
+
+.logvisor__message summary {
+    cursor: pointer;
+}
+
+.logvisor__message summary::marker {
+    color: var(--logvisor-quiet);
+}
+
+.logvisor__message summary:hover {
+    color: var(--link-fg, #417893);
+}
+
+.logvisor__trace {
+    margin-top: .5rem;
+    padding: .625rem .75rem;
+    border: 1px solid var(--logvisor-hairline);
+    border-radius: var(--logvisor-radius);
+    background: var(--logvisor-surface);
+    font-size: .75rem;
+    line-height: 1.6;
+}
+
+.logvisor__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .75rem;
+}
+
+.logvisor__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.logvisor .logvisor__pagination a,
+.logvisor .logvisor__pagination span {
+    min-width: 2rem;
+    padding: .3125rem .375rem;
+    box-sizing: border-box;
+    border-radius: var(--logvisor-radius);
+    font-size: .8125rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+.logvisor .logvisor__pagination a:hover {
+    background: var(--selected-bg, #e4e4e4);
+}
+
+.logvisor .logvisor__pagination [aria-current] {
+    background: var(--logvisor-all);
+    color: var(--primary-fg, #fff);
+    font-weight: 600;
+}
+
+.logvisor__total {
+    margin: 0 0 0 auto;
+    padding: 0;
+    color: var(--logvisor-quiet);
+    font-size: .8125rem;
+}
+
+.logvisor__files {
+    padding-bottom: .75rem;
+    border-radius: var(--logvisor-radius);
+    background: var(--logvisor-surface);
+}
+
+.logvisor .logvisor__files h2 {
+    margin: 0;
+    padding: .625rem 1rem;
+    border: 0;
+    background: none;
+    color: var(--logvisor-fg);
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.logvisor .logvisor__files ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.logvisor .logvisor__files li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.logvisor .logvisor__file {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: .5rem;
+    padding: .4375rem 1rem;
+    border-left: 3px solid transparent;
+    color: var(--logvisor-fg);
+    text-decoration: none;
+}
+
+.logvisor .logvisor__file:hover {
+    background: var(--selected-bg, #e4e4e4);
+}
+
+.logvisor .logvisor__file[aria-current] {
+    border-left-color: var(--logvisor-all);
+    background: var(--logvisor-bg);
+    color: var(--link-selected-fg, #417690);
+    font-weight: 600;
+}
+
+.logvisor__file .logvisor__icon {
+    grid-row: span 2;
+    margin-top: .0625rem;
+    color: var(--logvisor-quiet);
+}
+
+.logvisor__file-name {
+    overflow: hidden;
+    font-size: .8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.logvisor .logvisor__file small {
+    color: var(--logvisor-quiet);
+    font-size: .6875rem;
+    font-weight: 400;
+}
+
+.logvisor__files .logvisor__empty {
+    padding: .25rem 1rem;
+    color: var(--logvisor-quiet);
+    font-size: .8125rem;
+}
+
+.logvisor .logvisor__zip {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: .5rem 1rem 0;
+    padding-top: .75rem;
+    border-top: 1px solid var(--logvisor-hairline);
+    font-size: .8125rem;
+}
+
+@container (max-width: 52rem) {
+    .logvisor__layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .logvisor__files {
+        order: -1;
+    }
+
+    .logvisor .logvisor__files ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    }
+}
+
+@container (max-width: 40rem) {
+    .logvisor__search {
+        max-width: none;
+    }
+
+    .logvisor__entries thead {
+        display: none;
+    }
+
+    .logvisor .logvisor__entries tr {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: .375rem .75rem;
+        padding: .625rem 0;
+        border-bottom: 1px solid var(--logvisor-hairline);
+    }
+
+    .logvisor .logvisor__entries td {
+        padding: 0;
+        border: 0;
+        box-shadow: none !important;
+        background: none !important;
+    }
+
+    .logvisor__entries td:first-child,
+    .logvisor__entries .logvisor__date {
+        width: auto;
+    }
+
+    .logvisor .logvisor__message {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+}

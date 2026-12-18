@@ -1,3 +1,47 @@
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "logvisor"
+dynamic = ["version"]
+description = "Log viewer for the Django admin: search, filter by level, tracebacks, live mode and downloads, with no dependencies"
+readme = "README.md"
+license = "BSD-2-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Bruno Gómez García", email = "contacto@dumasoft.io" }]
+requires-python = ">=3.9"
+dependencies = ["Django>=4.2"]
+keywords = ["django", "logs", "log viewer", "logging", "admin", "monitoring"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.0",
+    "Framework :: Django :: 5.1",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Natural Language :: English",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: JavaScript",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: System :: Logging",
+    "Topic :: System :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://github.com/Dumasoft/logvisor"
+Source = "https://github.com/Dumasoft/logvisor"
+Issues = "https://github.com/Dumasoft/logvisor/issues"
+Dumasoft = "https://dumasoft.io"
+
+[tool.setuptools.dynamic]
+version = { attr = "logvisor.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["logvisor*"]
