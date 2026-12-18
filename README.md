@@ -42,7 +42,7 @@ dependencies besides Django.
 
 ## Requirements
 
-- Python 3.9 or later.
+- Python 3.10 or later.
 - Django 4.2 or later, with `django.contrib.admin` enabled.
 
 ## Installation
