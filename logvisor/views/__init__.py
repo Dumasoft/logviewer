@@ -1,11 +1,11 @@
 from .LogDownloadView import LogDownloadView
 from .LogJsonView import LogJsonView
 from .LogRefreshFileView import LogRefreshFileView
-from .LogViewerView import LogViewerView
+from .LogVisorView import LogVisorView
 
 __all__ = [
 	'LogDownloadView',
 	'LogJsonView',
 	'LogRefreshFileView',
-	'LogViewerView',
+	'LogVisorView',
 ]

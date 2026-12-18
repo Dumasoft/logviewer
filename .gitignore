@@ -51,8 +51,9 @@ coverage.xml
 .pytest_cache/
 cover/
 
-# Translations
+# Translations (los .mo de la app sí van en el paquete)
 *.mo
+!logvisor/locale/**/*.mo
 *.pot
 
 # Django stuff:
