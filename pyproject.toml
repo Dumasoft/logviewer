@@ -10,7 +10,7 @@ readme = "README.md"
 license = "BSD-2-Clause"
 license-files = ["LICENSE"]
 authors = [{ name = "Bruno Gómez García", email = "contacto@dumasoft.io" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["Django>=4.2"]
 keywords = ["django", "logs", "log viewer", "logging", "admin", "monitoring"]
 classifiers = [
