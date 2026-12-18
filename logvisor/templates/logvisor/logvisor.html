@@ -1,0 +1,145 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+	{{ block.super }}
+	<link rel="stylesheet" href="{% static 'logvisor/css/logvisor.css' %}?v={{ version }}">
+{% endblock %}
+
+{% block extrahead %}
+	{{ block.super }}
+	<script defer src="{% static 'logvisor/js/logvisor.js' %}?v={{ version }}"></script>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} logvisor-page{% endblock %}
+
+{% block content %}
+	<div id="content-main" class="logvisor" data-url="{% url 'log_file_view' %}" data-page-length="{{ page_length }}"
+		 data-max-lines="{{ max_lines }}" data-files-dir="{{ files_dir }}">
+		{{ strings|json_script:"logvisor-strings" }}
+
+		<svg class="logvisor__sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+			<symbol id="logvisor-icon-search" viewBox="0 0 24 24">
+				<circle cx="11" cy="11" r="7"/>
+				<path d="m20 20-4-4"/>
+			</symbol>
+			<symbol id="logvisor-icon-reload" viewBox="0 0 24 24">
+				<path d="M20 12a8 8 0 1 1-2.34-5.66"/>
+				<path d="M20 4v5h-5"/>
+			</symbol>
+			<symbol id="logvisor-icon-download" viewBox="0 0 24 24">
+				<path d="M12 4v11"/>
+				<path d="m7 10 5 5 5-5"/>
+				<path d="M5 20h14"/>
+			</symbol>
+			<symbol id="logvisor-icon-archive" viewBox="0 0 24 24">
+				<rect x="3" y="4" width="18" height="5" rx="1"/>
+				<path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/>
+				<path d="M10 13h4"/>
+			</symbol>
+			<symbol id="logvisor-icon-trash" viewBox="0 0 24 24">
+				<path d="M4 7h16"/>
+				<path d="M10 11v6m4-6v6"/>
+				<path d="m6 7 1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/>
+				<path d="M9 7V4h6v3"/>
+			</symbol>
+			<symbol id="logvisor-icon-file" viewBox="0 0 24 24">
+				<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/>
+				<path d="M14 3v4h4M9 13h6m-6 4h6"/>
+			</symbol>
+		</svg>
+
+		<div class="logvisor__layout">
+			<div class="logvisor__main">
+				<div class="logvisor__toolbar">
+					<label class="logvisor__search">
+						<svg class="logvisor__icon" aria-hidden="true"><use href="#logvisor-icon-search"/></svg>
+						<input type="search" id="logvisor-search" placeholder="{% translate 'Search…' context 'logvisor' %}"
+							   aria-label="{% translate 'Search in the log' context 'logvisor' %}" autocomplete="off" disabled>
+					</label>
+
+					<div id="logvisor-actions" class="logvisor__actions" hidden>
+						<button type="button" id="logvisor-live" class="logvisor__button" aria-pressed="false"
+								title="{% translate 'Reload the log every few seconds' context 'logvisor' %}">
+							<span class="logvisor__live" aria-hidden="true"></span>
+							{% translate 'Live' context 'logvisor' %}
+						</button>
+						<button type="button" id="logvisor-reload" class="logvisor__button">
+							<svg class="logvisor__icon" aria-hidden="true"><use href="#logvisor-icon-reload"/></svg>
+							{% translate 'Reload' context 'logvisor' %}
+						</button>
+						<a href="" id="logvisor-download" class="logvisor__button">
+							<svg class="logvisor__icon" aria-hidden="true"><use href="#logvisor-icon-download"/></svg>
+							{% translate 'Download' context 'logvisor' %}
+						</a>
+						<button type="submit" form="logvisor-delete" class="logvisor__button logvisor__button--danger">
+							<svg class="logvisor__icon" aria-hidden="true"><use href="#logvisor-icon-trash"/></svg>
+							{% translate 'Empty' context 'logvisor' %}
+						</button>
+					</div>
+				</div>
+
+				<div id="logvisor-levels" class="logvisor__levels" role="group" aria-label="{% translate 'Level' context 'logvisor' %}"
+					 hidden>
+					<button type="button" class="logvisor__level" data-level="" aria-pressed="true">
+						{% translate 'All' context 'logvisor' %} <span data-count=""></span>
+					</button>
+					<button type="button" class="logvisor__level" data-level="CRITICAL" aria-pressed="false">
+						Critical <span data-count="CRITICAL"></span>
+					</button>
+					<button type="button" class="logvisor__level" data-level="ERROR" aria-pressed="false">
+						Error <span data-count="ERROR"></span>
+					</button>
+					<button type="button" class="logvisor__level" data-level="WARNING" aria-pressed="false">
+						Warning <span data-count="WARNING"></span>
+					</button>
+					<button type="button" class="logvisor__level" data-level="INFO" aria-pressed="false">
+						Info <span data-count="INFO"></span>
+					</button>
+					<button type="button" class="logvisor__level" data-level="DEBUG" aria-pressed="false">
+						Debug <span data-count="DEBUG"></span>
+					</button>
+					<button type="button" id="logvisor-clear" class="logvisor__clear" hidden>
+						{% translate 'Clear filters' context 'logvisor' %}
+					</button>
+				</div>
+
+				<p id="logvisor-notice" class="logvisor__notice">{% translate 'Choose a log to see its entries.' context 'logvisor' %}</p>
+
+				<div id="logvisor-loading" class="logvisor__loading" hidden>
+					<span class="logvisor__spinner" role="status" aria-label="{% translate 'Loading…' context 'logvisor' %}"></span>
+				</div>
+
+				<div id="logvisor-table" class="logvisor__table" hidden>
+					<table class="logvisor__entries">
+						<thead>
+						<tr>
+							<th scope="col">{% translate 'Level' context 'logvisor' %}</th>
+							<th scope="col">{% translate 'Date' context 'logvisor' %}</th>
+							<th scope="col">{% translate 'Message' context 'logvisor' %}</th>
+						</tr>
+						</thead>
+						<tbody id="logvisor-body"></tbody>
+					</table>
+				</div>
+
+				<div class="logvisor__footer">
+					<nav id="logvisor-pagination" class="logvisor__pagination" aria-label="{% translate 'Pagination' context 'logvisor' %}"
+						 hidden></nav>
+					<p id="logvisor-total" class="logvisor__total"></p>
+				</div>
+			</div>
+
+			<aside class="logvisor__files" aria-labelledby="logvisor-files-title">
+				<h2 id="logvisor-files-title">{% translate 'Files' context 'logvisor' %}</h2>
+				<ul id="logvisor-file-list"></ul>
+				<a href="{% url 'log_download_zip_view' %}" class="logvisor__zip">
+					<svg class="logvisor__icon" aria-hidden="true"><use href="#logvisor-icon-archive"/></svg>
+					{% translate 'Download all (.zip)' context 'logvisor' %}
+				</a>
+			</aside>
+		</div>
+
+		<form id="logvisor-delete" method="post" hidden>{% csrf_token %}</form>
+	</div>
+{% endblock %}
